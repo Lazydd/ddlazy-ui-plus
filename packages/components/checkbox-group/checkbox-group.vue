@@ -2,11 +2,7 @@
 import { computed } from 'vue';
 import { createName } from '../../utils/index';
 import DdCheckbox from '../checkbox';
-import {
-	checkboxGroupProps,
-	type CheckboxGroupOption,
-	type CheckboxValue,
-} from './types';
+import { checkboxGroupProps, type CheckboxGroupOption, type CheckboxValue } from './types';
 
 defineOptions({
 	name: createName('checkbox-group'),

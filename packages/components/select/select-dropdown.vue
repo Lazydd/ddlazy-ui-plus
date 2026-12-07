@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from 'vue';
+import { computed, toRaw, useTemplateRef } from 'vue';
 import { UseVirtualList } from '@vueuse/components';
 
 import Check from './icon/check.vue';
@@ -21,16 +21,18 @@ defineEmits<{
 
 const virtualListRef = useTemplateRef<HTMLElement | null>('virtualList');
 
-const virtualListOptions = ref({
+const virtualListOptions = {
 	itemHeight: 32,
 	overscan: 10,
-});
+};
 
 const scrollTo = (index) => {
 	virtualListRef.value.scrollTo(index);
 };
 const setActive = (info) => props.value?.some((item) => item.value === info);
-
+const height = computed(() =>
+	props.options.length <= 8 ? `${props.options.length * 32}px` : '256px',
+);
 defineExpose({
 	scrollTo,
 });
@@ -39,9 +41,10 @@ defineExpose({
 <template>
 	<div class="dd-select-dropdown" style="max-height: 256px">
 		<UseVirtualList
+			:key="height"
 			:list="options"
 			:options="virtualListOptions"
-			:height="options.length <= 8 ? '100%' : '256px'"
+			:height
 			ref="virtualList"
 		>
 			<template #="{ data }">
@@ -56,7 +59,7 @@ defineExpose({
 						{ 'dd-select-item-option-disabled': data.disabled },
 					]"
 					:title="data.title ?? data.label ?? data.value"
-					@click="!data.disabled ? $emit('select-item-click', data) : ''"
+					@click="!data.disabled ? $emit('select-item-click', toRaw(data)) : ''"
 				>
 					<div class="dd-select-item-option-content">{{ data.label ?? data.value }}</div>
 					<template v-if="multiple">
@@ -85,36 +88,44 @@ defineExpose({
 		transition: background 0.3s ease;
 		border-radius: 4px;
 		user-select: none;
+
 		&-option-content {
 			flex: auto;
 			overflow: hidden;
 			white-space: nowrap;
 			text-overflow: ellipsis;
 		}
+
 		&-option-state {
 			flex: none;
 			display: flex;
 			align-items: center;
 			user-select: none;
 		}
+
 		&-option-state {
 			color: var(--dd-select-active-color);
 		}
+
 		&:hover:not(.dd-select-item-option-disabled):not(&-option-selected) {
 			background-color: var(--dd-select-hover-background-color);
 		}
+
 		&-option-selected {
 			color: var(--dd-select-color);
 			font-weight: 600;
+
 			&.dd-select-item-option-disabled {
 				.dd-select-item-option-state {
 					color: var(--dd-disabled-color);
 				}
 			}
 		}
+
 		&-option-selected:not(.dd-select-item-option-disabled) {
 			background-color: var(--dd-select-active-background-color);
 		}
+
 		&-option-disabled {
 			color: var(--dd-disabled-color);
 			cursor: not-allowed;
@@ -144,11 +155,13 @@ defineExpose({
 		background-color: rgba(0, 0, 0, 0.3);
 	}
 }
+
 .large {
 	.dd-select-item {
 		font-size: var(--dd-large);
 	}
 }
+
 .small {
 	.dd-select-item {
 		font-size: var(--dd-small);

@@ -2,7 +2,7 @@
 import { createName } from '../../utils/index';
 import { selectProps, SelectProps, SelectOptionsType } from './types';
 
-import { ref, watch, nextTick, computed, onMounted, useTemplateRef } from 'vue';
+import { ref, watch, nextTick, computed, onMounted, useTemplateRef, shallowRef, toRaw } from 'vue';
 
 import Popover from '../components/popover/popover.vue';
 import Arrow from './icon/arrow.vue';
@@ -44,7 +44,7 @@ const label = ref();
 const index = ref();
 const searchValue = ref();
 const select = ref([]);
-const filterOptions = ref(options);
+const filterOptions = shallowRef(options);
 
 const count = computed(() => {
 	if (maxTagCount == 0) {
@@ -60,13 +60,13 @@ const maxCountSelect = computed(() =>
 );
 
 const selectItemClick = (item: SelectOptionsType) => {
-	emit('select', item.value, item);
+	emit('select', item.value, toRaw(item));
 	if (multiple) {
 		const index = select.value.findIndex((v) => v.value === item.value);
 		if (index === -1) select.value.push({ label: item.label, value: item.value });
 		else {
 			select.value.splice(index, 1);
-			emit('deselect', item.value, item);
+			emit('deselect', item.value, toRaw(item));
 		}
 		modelValue.value = select.value.map((item) => item.value);
 	} else {
@@ -116,7 +116,7 @@ const selectClick = async () => {
 };
 const closeSelection = (index) => {
 	if (disabled) return;
-	emit('remove-tag', select.value[index].value, select.value[index]);
+	emit('remove-tag', select.value[index].value, toRaw(select.value[index]));
 	select.value.splice(index, 1);
 	modelValue.value = select.value.map((item) => item.value);
 };

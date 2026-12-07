@@ -2,7 +2,12 @@
 import { useTemplateRef } from 'vue';
 import { createName } from '../../utils/index';
 import { tableProps } from './types';
-import type { VxeTableEvents, VxeTablePropTypes, VxeTableDefines } from 'vxe-table';
+import type {
+	VxeTableEvents,
+	VxeTablePropTypes,
+	VxeTableDefines,
+	VxeTableInstance,
+} from 'vxe-table';
 
 import { Column, Table } from 'vxe-table';
 import loading from './loading.vue';
@@ -26,24 +31,24 @@ const emit = defineEmits<{
 	'edit-closed': [row: VxeTablePropTypes.Row, rowIndex: number];
 }>();
 
-const xTable = useTemplateRef('xTable');
+const xTable = useTemplateRef<VxeTableInstance<Record<string, any>>>('xTable');
 
 const radioChangeEvent: VxeTableEvents.RadioChange = ({ row }) => {
 	emit('onRadioChange', row);
 };
 const getRowKey = () => {
-	return xTable.value.$props.rowConfig.keyField || 'id';
+	return xTable.value?.$props.rowConfig?.keyField || rowId || 'id';
 };
 const selectAllChangeEvent: VxeTableEvents.CheckboxAll = (CheckboxChangeEventParams) => {
 	const id = getRowKey();
-	const records = xTable.value.getCheckboxRecords();
+	const records = xTable.value?.getCheckboxRecords() ?? [];
 	const rowKeys = records.map((arr) => arr[id]);
 	emit('onChange', rowKeys, records);
 	emit('selectedAll', CheckboxChangeEventParams);
 };
 const selectChangeEvent: VxeTableEvents.CheckboxChange = (CheckboxChangeEventParams) => {
 	const id = getRowKey();
-	const records = xTable.value.getCheckboxRecords();
+	const records = xTable.value?.getCheckboxRecords() ?? [];
 	const rowKeys = records.map((arr) => arr[id]);
 	emit('onChange', rowKeys, records);
 	emit('selected', CheckboxChangeEventParams);
